@@ -56,11 +56,7 @@ func run(ctx context.Context) error {
 	}
 
 	// Doesn't run concurrently to avoid GitHub API rate limit.
-	for _, r := range strings.Split(repository, "\n") {
-		if len(r) == 0 {
-			continue
-		}
-
+	for _, r := range repositoryNames(repository) {
 		s := strings.Split(r, "/")
 		if len(s) != 2 {
 			err = multierr.Append(err, fmt.Errorf("invalid repository: %s", repository))
@@ -73,4 +69,16 @@ func run(ctx context.Context) error {
 	}
 
 	return err
+}
+
+func repositoryNames(repository string) []string {
+	var names []string
+	for _, r := range strings.Split(repository, "\n") {
+		r = strings.TrimSpace(r)
+		if len(r) == 0 {
+			continue
+		}
+		names = append(names, r)
+	}
+	return names
 }
